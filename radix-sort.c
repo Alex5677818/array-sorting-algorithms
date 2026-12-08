@@ -1,72 +1,79 @@
 #include <stdio.h>
-#include <stdlib.h>
-
-// Funcție ajutătoare pentru a găsi valoarea maximă din vector
-static int getMax(int arr[], int n)
-{
-    int max = arr[0];
-    for (int i = 1; i < n; i++) {
-        if (arr[i] > max) {
-            max = arr[i];
-        }
-    }
-    return max;
+ 
+#define MAX_LEN 100
+ 
+static int get_max(int array[], int n) 
+{ 
+    int max = array[0]; 
+    for (int i = 1; i < n; i++) 
+        if (array[i] > max) 
+            max = array[i]; 
+    return max; 
 }
-
-// Counting Sort stabil în funcție de cifra reprezentată de exp (1, 10, 100...)
-static void countingSort(int arr[], int n, int exp)
-{
-    int *output = (int *)malloc(n * sizeof(int));
-    int count[10] = {0};
-
-    // Numărăm aparițiile fiecărei cifre (0-9)
-    for (int i = 0; i < n; i++) {
-        count[(arr[i] / exp) % 10]++;
+ 
+static void count_sort(int array[], int n, int exp) 
+{ 
+    int output[n];
+    int i, count[10] = {0};
+ 
+    for (i = 0; i < 10; i++) {
+        count[i] = 0;
     }
-
-    // Calculăm pozițiile cumulative pentru a păstra stabilitatea sortării
-    for (int i = 1; i < 10; i++) {
+ 
+    for (i = 0; i < n; i++) {
+        count[(array[i] / exp) % 10]++;
+    }
+ 
+    for (i = 1; i < 10; i++) {
         count[i] += count[i - 1];
+    } 
+ 
+    for (i = n - 1; i >= 0; i--) { 
+        output[count[(array[i] / exp) % 10] - 1] = array[i]; 
+        count[(array[i] / exp) % 10]--; 
     }
-
-    // Construim vectorul sortat parcurgând de la dreapta la stânga
-    for (int i = n - 1; i >= 0; i--) {
-        int digit = (arr[i] / exp) % 10;
-        output[count[digit] - 1] = arr[i];
-        count[digit]--;
-    }
-
-    // Copiem rezultatul înapoi în vectorul original
-    for (int i = 0; i < n; i++) {
-        arr[i] = output[i];
-    }
-
-    free(output);
-}
-
-static void sort(int arr[], int n)
+ 
+    for (i = 0; i < n; i++) 
+        array[i] = output[i]; 
+} 
+ 
+static void sort(int array[], int n) 
+{ 
+    int m = get_max(array, n); 
+ 
+    for (int exp = 1; m / exp > 0; exp *= 10) 
+        count_sort(array, n, exp); 
+} 
+ 
+static void print_array(int *array, int len)
 {
-    if (n <= 1) return;
-
-    int max = getMax(arr, n);
-
-    // Aplicăm countingSort pentru fiecare cifră (unități, zeci, sute...    for (int exp = 1; max / exp > 0; exp *= 10) {
-        countingSort(arr, n, exp);
-    }
-}
-
-int main()
-{
-    int arr[] = {170, 45, 75, 90, 802, 24, 2, 66};
-    int n = sizeof(arr) / sizeof(arr[0]);
-
-    sort(arr, n);
-
-    printf("Vector sortat: ");
-    for (int i = 0; i < n; i++) {
-        printf("%d ", arr[i]);
+    int i;
+ 
+    for (i = 0; i < len; i++) {
+        printf("%d ", array[i]);
     }
     printf("\n");
-
-    return 0;
+}
+ 
+int main()
+{
+    int array[MAX_LEN], len, i;
+ 
+    printf("What's the length of the array? Maximum lenght is %d\n", MAX_LEN);
+    scanf("%d", &len);
+ 
+    printf("Gimme the %d elements\n", len);
+    for (i = 0; i < len; i++) {
+    scanf("%d", &array[i]);
+    }
+ 
+    printf("Nonsorted array: ");
+    print_array(array, len);
+ 
+    sort(array, len);
+ 
+    printf("Sorted array: ");
+    print_array(array, len);
+ 
+    return 0; 
 }
