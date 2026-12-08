@@ -1,75 +1,89 @@
 #include <stdio.h>
-#include <stdlib.h>
-
-// Interclasează doi sub-vectori sortați: arr[left..mid] și arr[mid+1..right]
-static void merge(int arr[], int left, int mid, int right)
-{
-    int n1 = mid - left + 1;
-    int n2 = right - mid;
-
-    int *L = (int *)malloc(n1 * sizeof(int));
-    int *R = (int *)malloc(n2 * sizeof(int));
-
-    for (int i = 0; i < n1; i++) {
-        L[i] = arr[left + i];
-    }
-    for (int j = 0; j < n2; j++) {
-        R[j] = arr[mid + 1 + j];
-    }
-
-    int i = 0, j = 0, k = left;
-
-    // Comparăm elementele și le punem în ordine în vectorul original
-    while (i < n1 && j < n2) {
-        if (L[i] <= R[j]) {
-            arr[k++] = L[i++];
-        } else {
-            arr[k++] = R[j++];
-        }
-    }
-
-    // Copiem elementele rămase (dacă există)
-    while (i < n1) {
-        arr[k++] = L[i++];
-    }
-    while (j < n2) {
-        arr[k++] = R[j++];
-    }
-
-    free(L);
-    free(R);
+ 
+#define MAX_LEN 100
+ 
+static void merge(int arr[], int left, int mid, int right) 
+{ 
+    int i, j, k; 
+    int n1 = mid - left + 1; 
+    int n2 = right - mid; 
+ 
+    int aux_left[n1], aux_right[n2]; 
+ 
+    for (i = 0; i < n1; i++) 
+        aux_left[i] = arr[left + i]; 
+    for (j = 0; j < n2; j++) 
+        aux_right[j] = arr[mid + 1 + j]; 
+ 
+    i = 0;
+    j = 0;
+    k = l;
+    while (i < n1 && j < n2) { 
+        if (aux_left[i] <= aux_right[j]) { 
+            arr[k] = aux_left[i]; 
+            i++; 
+        } 
+        else { 
+            arr[k] = aux_right[j]; 
+            j++; 
+        } 
+        k++; 
+    } 
+ 
+    while (i < n1) { 
+        arr[k] = aux_left[i]; 
+        i++; 
+        k++; 
+    } 
+ 
+    while (j < n2) { 
+        arr[k] = R[j]; 
+        j++; 
+        k++; 
+    } 
 }
-
-// Funcția recursivă Divide et Impera
-static void mergeSortRecursive(int arr[], int left, int right)
+ 
+static void sort(int arr[], int left, int right)
 {
     if (left < right) {
-        int mid = left + (right - left) / 2;
-
-        mergeSortRecursive(arr, left, mid);
-        mergeSortRecursive(arr, mid + 1, right);
-        merge(arr, left, mid, right);
-    }
+        int mid = left + (right - left) / 2; 
+ 
+        sort(arr, left, mid); 
+        sort(arr, mid + 1, right); 
+ 
+        merge(arr, left, mid, right); 
+    } 
 }
-
-static void sort(int arr[], int n)
+ 
+static void print_array(int *arr, int len)
 {
-    if (n <= 1) return;
-    mergeSortRecursive(arr, 0, n - 1);
-}
-
-int main()
-{
-    int arr[] = {38, 27, 43, 3, 9, 82, 10};
-    int n = sizeof(arr) / sizeof(arr[0]);
-
-    sort(arr, n);
-
-    printf("Vector sortat: ");
-    for (int i = 0; i < n; i++) {
+    int i;
+ 
+    for (i = 0; i < len; i++) {
         printf("%d ", arr[i]);
     }
     printf("\n");
-
-    return 0;
+}
+ 
+int main()
+{
+    int arr[MAX_LEN], len, i;
+ 
+    printf("What's the length of the array? Maximum lenght is %d\n", MAX_LEN);
+    scanf("%d", &len);
+ 
+    printf("Gimme the %d elements\n", len);
+    for (i = 0; i < len; i++) {
+    scanf("%d", &arr[i]);
+    }
+ 
+    printf("Nonsorted array: ");
+    print_array(arr, len);
+ 
+    sort(arr, len);
+ 
+    printf("Sorted array: ");
+    print_array(arr, len);
+ 
+    return 0; 
 }
